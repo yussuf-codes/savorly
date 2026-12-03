@@ -1,0 +1,211 @@
+[
+    {
+        "id": 1,
+        "name": "Chicken Alfredo Pasta",
+        "ingredients": [
+            "200g fettuccine pasta",
+            "200g chicken breast",
+            "1 cup heavy cream",
+            "2 cloves garlic",
+            "50g parmesan cheese",
+            "Salt and black pepper"
+        ],
+        "instructions": [
+            "Boil the pasta in salted water until al dente.",
+            "Cut the chicken into small pieces and season with salt and pepper.",
+            "Cook the chicken in a pan until golden and fully cooked.",
+            "Add minced garlic and cook for one minute.",
+            "Pour in the cream and add parmesan cheese.",
+            "Add the pasta and mix until everything is coated."
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Classic Pancakes",
+        "ingredients": [
+            "1 cup all-purpose flour",
+            "1 cup milk",
+            "1 egg",
+            "2 tablespoons sugar",
+            "1 teaspoon baking powder",
+            "2 tablespoons melted butter"
+        ],
+        "instructions": [
+            "Mix flour, sugar and baking powder in a bowl.",
+            "Add milk, egg and melted butter.",
+            "Whisk until the batter is smooth.",
+            "Heat a lightly greased pan over medium heat.",
+            "Pour a small amount of batter into the pan.",
+            "Flip when bubbles appear and cook the other side."
+        ]
+    },
+    {
+        "id": 3,
+        "name": "Vegetable Omelette",
+        "ingredients": [
+            "3 eggs",
+            "1 small tomato",
+            "1/2 green bell pepper",
+            "1 small onion",
+            "Salt and black pepper",
+            "1 tablespoon olive oil"
+        ],
+        "instructions": [
+            "Chop the tomato, pepper and onion.",
+            "Beat the eggs with salt and black pepper.",
+            "Heat olive oil in a frying pan.",
+            "Cook the vegetables until slightly soft.",
+            "Pour the eggs over the vegetables.",
+            "Cook until set, then fold and serve."
+        ]
+    },
+    {
+        "id": 4,
+        "name": "Beef Burger",
+        "ingredients": [
+            "250g ground beef",
+            "2 burger buns",
+            "2 slices cheddar cheese",
+            "1 tomato",
+            "Lettuce leaves",
+            "Salt and black pepper",
+            "Burger sauce"
+        ],
+        "instructions": [
+            "Divide the ground beef into two equal portions.",
+            "Shape each portion into a burger patty.",
+            "Season both sides with salt and pepper.",
+            "Cook the patties in a hot pan until fully cooked.",
+            "Add cheddar cheese and let it melt.",
+            "Toast the buns and assemble with vegetables and sauce."
+        ]
+    },
+    {
+        "id": 5,
+        "name": "Garlic Butter Shrimp",
+        "ingredients": [
+            "300g peeled shrimp",
+            "3 cloves garlic",
+            "2 tablespoons butter",
+            "1 tablespoon olive oil",
+            "1 tablespoon lemon juice",
+            "Fresh parsley",
+            "Salt and black pepper"
+        ],
+        "instructions": [
+            "Clean the shrimp and pat them dry.",
+            "Heat olive oil and butter in a pan.",
+            "Add minced garlic and cook briefly.",
+            "Add shrimp and season with salt and pepper.",
+            "Cook until shrimp turn pink and opaque.",
+            "Finish with lemon juice and chopped parsley."
+        ]
+    },
+    {
+        "id": 6,
+        "name": "Margherita Pizza",
+        "ingredients": [
+            "1 pizza dough",
+            "1/2 cup tomato sauce",
+            "150g mozzarella cheese",
+            "Fresh basil leaves",
+            "1 tablespoon olive oil",
+            "Salt"
+        ],
+        "instructions": [
+            "Preheat the oven to 220°C.",
+            "Roll out the pizza dough into a round shape.",
+            "Spread tomato sauce over the dough.",
+            "Add mozzarella cheese evenly.",
+            "Bake until the crust is golden and the cheese melts.",
+            "Add fresh basil and olive oil before serving."
+        ]
+    },
+    {
+        "id": 7,
+        "name": "Chicken Caesar Salad",
+        "ingredients": [
+            "200g chicken breast",
+            "1 romaine lettuce",
+            "1/2 cup croutons",
+            "30g parmesan cheese",
+            "3 tablespoons Caesar dressing",
+            "Salt and black pepper"
+        ],
+        "instructions": [
+            "Season the chicken with salt and pepper.",
+            "Grill the chicken until fully cooked.",
+            "Allow the chicken to rest before slicing.",
+            "Wash and chop the lettuce.",
+            "Combine lettuce, croutons and Caesar dressing.",
+            "Add sliced chicken and parmesan cheese."
+        ]
+    },
+    {
+        "id": 8,
+        "name": "Creamy Mushroom Soup",
+        "ingredients": [
+            "250g mushrooms",
+            "1 small onion",
+            "2 cloves garlic",
+            "2 cups vegetable broth",
+            "1/2 cup heavy cream",
+            "2 tablespoons butter",
+            "Salt and black pepper"
+        ],
+        "instructions": [
+            "Slice the mushrooms and chop the onion.",
+            "Melt butter in a large pot.",
+            "Cook onion and garlic until fragrant.",
+            "Add mushrooms and cook until softened.",
+            "Pour in vegetable broth and simmer for 15 minutes.",
+            "Blend the soup until smooth.",
+            "Stir in cream, season and serve."
+        ]
+    },
+    {
+        "id": 9,
+        "name": "Beef Tacos",
+        "ingredients": [
+            "300g ground beef",
+            "6 small tortillas",
+            "1 teaspoon paprika",
+            "1 teaspoon cumin",
+            "1 tomato",
+            "1 small onion",
+            "Lettuce",
+            "Sour cream"
+        ],
+        "instructions": [
+            "Heat a pan over medium heat.",
+            "Add ground beef and cook until browned.",
+            "Add paprika, cumin, salt and pepper.",
+            "Chop the tomato, onion and lettuce.",
+            "Warm the tortillas in a dry pan.",
+            "Fill each tortilla with beef and vegetables.",
+            "Top with sour cream and serve."
+        ]
+    },
+    {
+        "id": 10,
+        "name": "Chocolate Brownies",
+        "ingredients": [
+            "150g dark chocolate",
+            "100g butter",
+            "150g sugar",
+            "2 eggs",
+            "75g all-purpose flour",
+            "2 tablespoons cocoa powder",
+            "1 teaspoon vanilla extract"
+        ],
+        "instructions": [
+            "Preheat the oven to 180°C.",
+            "Melt chocolate and butter together.",
+            "Whisk sugar, eggs and vanilla in a bowl.",
+            "Add the melted chocolate mixture.",
+            "Fold in flour and cocoa powder.",
+            "Pour the batter into a lined baking pan.",
+            "Bake for 20 to 25 minutes and allow to cool."
+        ]
+    }
+]

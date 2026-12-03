@@ -1,0 +1,63 @@
+services:
+  database:
+    image: mongo:latest
+    container_name: database_c
+    hostname: database_server
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+    volumes:
+      - data:/data/db
+      - config:/data/configdb
+      - ./data/recipes.json:/data/recipes.json:ro
+      - ./data/init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
+    healthcheck:
+      test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend_database
+    restart: unless-stopped
+  backend:
+    image: backend:local
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend_c
+    hostname: backend_server
+    environment:
+      MONGO_URI: mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@database:27017/recipe_db?authSource=admin
+    networks:
+      - backend_database
+      - frontend_backend
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+  frontend:
+    image: frontend:local
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend_c
+    hostname: frontend_server
+    networks:
+      - frontend_backend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  data:
+  config:
+
+networks:
+  frontend_backend:
+    driver: bridge
+
+  backend_database:
+    driver: bridge
+    internal: true
