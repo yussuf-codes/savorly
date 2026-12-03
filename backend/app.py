@@ -1,12 +1,13 @@
 from flask import Flask, jsonify
 from pymongo import MongoClient
-from bson import json_util
-import json
 import os
 
 app = Flask(__name__)
 
-client = MongoClient(os.getenv("MONGO_URI"))
+client = MongoClient(
+    os.environ["MONGO_URI"],
+    serverSelectionTimeoutMS=5000
+)
 
 db = client["recipe_db"]
 
