@@ -1,7 +1,7 @@
 services:
-  database:
+  savorly_database:
     image: mongo:9.0
-    container_name: database_c
+    container_name: savorly_database
     hostname: database_server
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
@@ -19,15 +19,15 @@ services:
     networks:
       - backend_database
     restart: unless-stopped
-  backend:
+  savorly_backend:
     image: backend:local
     build:
-      context: ./backend
+      context: ./savorly_backend
       dockerfile: Dockerfile
-    container_name: backend_c
+    container_name: savorly_backend
     hostname: backend_server
     environment:
-      MONGO_URI: mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@database:27017/recipe_db?authSource=admin
+      MONGO_URI: mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@savorly_database:27017/savorly_db?authSource=admin
     healthcheck:
       test:
         - CMD
@@ -42,22 +42,22 @@ services:
       - backend_database
       - frontend_backend
     depends_on:
-      database:
+      savorly_database:
         condition: service_healthy
     restart: unless-stopped
-  frontend:
+  savorly_frontend:
     image: frontend:local
     build:
-      context: ./frontend
+      context: ./savorly_frontend
       dockerfile: Dockerfile
-    container_name: frontend_c
+    container_name: savorly_frontend
     hostname: frontend_server
     networks:
       - frontend_backend
     ports:
       - "80:80"
     depends_on:
-      backend:
+      savorly_backend:
         condition: service_healthy
     restart: unless-stopped
 

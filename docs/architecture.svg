@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="t d" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<title id="t">Savorly architecture</title><desc id="d">A browser reaches the Nginx frontend on port 80. Nginx proxies /api to the Flask backend, which queries MongoDB over an internal Docker network.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="1198" height="598" rx="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+<text x="28" y="42" font-size="22" fill="#0f172a" font-weight="700" text-anchor="start">Savorly · three-tier app on Docker Compose</text>
+<rect x="200" y="68" width="976" height="508" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="218" y="94" font-size="12" fill="#64748b" font-weight="700" text-anchor="start">DOCKER HOST</text>
+<rect x="224" y="150" width="512" height="250" rx="14" fill="#3b82f6" stroke="#3b82f6" stroke-width="1.5" fill-opacity="0.09"/>
+<rect x="496" y="120" width="656" height="292" rx="14" fill="#10b981" stroke="#10b981" stroke-width="1.5" fill-opacity="0.09"/>
+<text x="240" y="384" font-size="13" fill="#1d4ed8" font-weight="600" text-anchor="start">network: frontend_backend</text>
+<text x="1136" y="146" font-size="13" fill="#047857" font-weight="600" text-anchor="end">network: backend_database (internal)</text>
+<rect x="24" y="230" width="140" height="110" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5" />
+<text x="94" y="280" font-size="18" fill="#0f172a" font-weight="700" text-anchor="middle">Browser</text>
+<text x="94" y="304" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">localhost</text>
+<rect x="260" y="220" width="180" height="130" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+<rect x="276" y="220" width="148" height="4" fill="#2563eb"/>
+<text x="350.0" y="248" font-size="11" fill="#2563eb" font-weight="700" text-anchor="middle">FRONTEND</text>
+<text x="350.0" y="276" font-size="19" fill="#0f172a" font-weight="700" text-anchor="middle">Nginx</text>
+<text x="350.0" y="306" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">React static build</text>
+<text x="350.0" y="328" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">+ reverse proxy</text>
+<rect x="526" y="220" width="180" height="130" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5" />
+<rect x="542" y="220" width="148" height="4" fill="#7c3aed"/>
+<text x="616.0" y="248" font-size="11" fill="#7c3aed" font-weight="700" text-anchor="middle">BACKEND</text>
+<text x="616.0" y="276" font-size="19" fill="#0f172a" font-weight="700" text-anchor="middle">Flask API</text>
+<text x="616.0" y="306" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">Gunicorn</text>
+<text x="616.0" y="328" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">Python 3.12</text>
+<rect x="900" y="220" width="200" height="130" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+<rect x="916" y="220" width="168" height="4" fill="#059669"/>
+<text x="1000.0" y="248" font-size="11" fill="#059669" font-weight="700" text-anchor="middle">DATABASE</text>
+<text x="1000.0" y="276" font-size="19" fill="#0f172a" font-weight="700" text-anchor="middle">MongoDB 9.0</text>
+<text x="1000.0" y="306" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">savorly_db</text>
+<text x="1000.0" y="328" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">recipes collection</text>
+<path d="M164 285H258" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="212" y="274" font-size="12" fill="#0f172a" font-weight="600" text-anchor="middle">HTTP :80</text>
+<path d="M440 285H524" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="482" y="274" font-size="12" fill="#0f172a" font-weight="600" text-anchor="middle">/api/*</text>
+<text x="482" y="304" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">:5000</text>
+<path d="M706 285H898" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="802" y="274" font-size="12" fill="#0f172a" font-weight="600" text-anchor="middle">MongoDB :27017</text>
+<path d="M1000 350V432" fill="none" stroke="#475569" stroke-width="1.8"/>
+<rect x="900" y="432" width="200" height="52" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="1000" y="454" font-size="13" fill="#0f172a" font-weight="600" text-anchor="middle">Named volumes</text>
+<text x="1000" y="473" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">data · config</text>
+<rect x="900" y="498" width="200" height="66" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="1000" y="520" font-size="13" fill="#0f172a" font-weight="600" text-anchor="middle">Seed (first run only)</text>
+<text x="1000" y="539" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">recipes.json</text>
+<text x="1000" y="555" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">init-mongo.sh</text>
+<path d="M1100 531H1126V285H1102" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)" stroke-dasharray="5 5"/>
+<text x="224" y="450" font-size="13" fill="#0f172a" font-weight="700" text-anchor="start">Startup order, gated by healthchecks</text>
+<rect x="224" y="466" width="140" height="40" rx="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="294" y="491" font-size="13" fill="#0f172a" font-weight="600" text-anchor="middle">1. database</text>
+<rect x="416" y="466" width="140" height="40" rx="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="486" y="491" font-size="13" fill="#0f172a" font-weight="600" text-anchor="middle">2. backend</text>
+<rect x="608" y="466" width="140" height="40" rx="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="678" y="491" font-size="13" fill="#0f172a" font-weight="600" text-anchor="middle">3. frontend</text>
+<path d="M364 486H414" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M556 486H606" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="389" y="477" font-size="10" fill="#475569" font-weight="400" text-anchor="middle">healthy</text>
+<text x="581" y="477" font-size="10" fill="#475569" font-weight="400" text-anchor="middle">healthy</text>
+<text x="224" y="546" font-size="13" fill="#475569" font-weight="400" text-anchor="start">Only port 80 is published. The API and database are not exposed on the host.</text>
+</svg>

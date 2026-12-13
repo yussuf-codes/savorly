@@ -9,7 +9,7 @@ client = MongoClient(
     serverSelectionTimeoutMS=5000
 )
 
-db = client["recipe_db"]
+db = client["savorly_db"]
 
 recipes_collection = db["recipes"]
 

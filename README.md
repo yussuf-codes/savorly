@@ -1,202 +1,149 @@
 # Savorly
 
-**Simple recipes, made easy.**
+A small recipe collection app, built as a containerized three-tier stack with React, Flask, MongoDB and Docker Compose.
 
-Savorly is a **three-tier Dockerized recipe application** built with React, Nginx, Flask, and MongoDB. Docker Compose runs the presentation, application, and data tiers, while separate Docker networks control how the services communicate.
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Nginx](https://img.shields.io/badge/Nginx-reverse_proxy-009639?logo=nginx&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-API-000000?logo=flask&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-9.0-47A248?logo=mongodb&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+
+![Savorly showing the recipe list and the details of a selected recipe](docs/screenshot.png)
 
 ## Features
 
-- Browse a collection of recipes.
-- View ingredients and cooking instructions for each recipe.
-- Retrieve recipe data through a Flask REST API.
-- Persist recipe data in MongoDB using Docker volumes.
-- Initialize the database from a JSON seed file.
-- Keep the backend and database off publicly published host ports.
+**Application**
+
+- Browse a collection of 10 seeded recipes.
+- Select a recipe to see its ingredients and step-by-step instructions.
+- Clear loading, error and empty states.
+
+**Infrastructure**
+
+- One command starts the whole stack.
+- **Network segmentation:** the frontend has no network path to the database, which sits on an internal-only network.
+- **Single entry point:** only Nginx publishes a port. API calls are proxied through `/api/`.
+- **Health-gated startup:** the backend waits for a healthy database, and the frontend waits for a healthy backend.
+- **Multi-stage frontend build:** Node builds the app, and the final image ships only Nginx and static files.
+- **Persistent data** in named volumes, seeded automatically on first run.
+- **Configuration through environment variables**, with `.env` kept out of Git.
 
 ## Architecture
 
-Savorly uses a three-tier architecture:
+![Savorly architecture: browser to Nginx to Flask to MongoDB across two Docker networks](docs/architecture.svg)
 
-1. **Presentation tier** — React provides the user interface, while Nginx serves the built frontend and reverse-proxies API requests.
-2. **Application tier** — Flask, served by Gunicorn, exposes the REST API and communicates with MongoDB.
-3. **Data tier** — MongoDB stores recipe documents in a persistent database volume.
+| Service    | Technology                     | Networks                              | Port            |
+|------------|--------------------------------|---------------------------------------|-----------------|
+| `frontend` | React (Vite build) on Nginx    | `frontend_backend`                    | `80`, published |
+| `backend`  | Flask on Gunicorn              | `frontend_backend`, `backend_database`| `5000`, internal|
+| `database` | MongoDB 9.0                    | `backend_database`                    | `27017`, internal|
 
-```mermaid
-flowchart TB
-    browser([User's browser])
+**Request flow**
 
-    subgraph presentation["PRESENTATION TIER"]
-        frontend["Nginx + React<br/>Serves the frontend<br/>Publishes port 80"]
-    end
+1. The browser loads the React app from Nginx.
+2. The app requests `/api/recipes`.
+3. Nginx strips the `/api/` prefix and forwards the request to `backend:5000/recipes`.
+4. Flask reads the `recipes` collection and returns JSON.
 
-    subgraph application["APPLICATION TIER"]
-        backend["Flask REST API<br/>Gunicorn · port 5000"]
-    end
+## Quick start
 
-    subgraph data["DATA TIER"]
-        database[("MongoDB<br/>recipe_db · recipes")]
-    end
+**Requirements:** Docker with the Compose plugin, and port 80 free.
 
-    browser -->|HTTP| frontend
-    frontend -->|"/api/* · reverse proxy"| backend
-    backend -->|MongoDB connection| database
+```bash
+git clone https://github.com/yussuf-codes/savorly.git
+cd savorly
+cp .env.example .env      # then set your own password
+docker compose up -d --build
 ```
 
-### Docker networks
+Open <http://localhost>.
 
-| Network | Connected services | Purpose |
-|---|---|---|
-| `frontend_backend` | `frontend`, `backend` | Allows Nginx to forward API requests to Flask. |
-| `backend_database` | `backend`, `database` | Allows Flask to access MongoDB. This is an internal Docker network. |
+```bash
+docker compose ps         # service status and health
+docker compose logs -f    # follow logs
+docker compose down       # stop, keep data
+docker compose down -v    # stop and delete the database volumes
+```
 
-Only the frontend publishes a host port (`80:80`). The backend's port `5000` and MongoDB's port `27017` are not published to the host. The backend is attached to both networks; the frontend and database are each attached to only their respective network.
+## Configuration
 
-When the browser requests `/api/recipes`, Nginx forwards the request to `backend:5000/recipes`. Docker Compose service-name DNS is used for container-to-container communication; container IP addresses are not hardcoded.
+| Variable              | Description           |
+|-----------------------|-----------------------|
+| `MONGO_ROOT_USER`     | MongoDB root username |
+| `MONGO_ROOT_PASSWORD` | MongoDB root password |
 
-## Technology stack
+Both values are inserted directly into the MongoDB connection URI, so avoid characters such as `@ : / ? # %` unless you percent-encode them.
 
-| Layer | Technology | Responsibility |
-|---|---|---|
-| Frontend | React, Vite | Renders the recipe collection and recipe details. |
-| Web server / reverse proxy | Nginx | Serves the production frontend build and proxies `/api/` requests. |
-| Backend | Python, Flask, Gunicorn | Provides the recipe and health API endpoints. |
-| Database | MongoDB | Stores recipe documents. |
-| Containerization | Docker | Packages the application services into images. |
-| Orchestration | Docker Compose | Builds and runs services, networks, and persistent volumes. |
+## API
+
+| Method | Path (through Nginx) | Description                        |
+|--------|----------------------|------------------------------------|
+| `GET`  | `/api/recipes`       | Returns all recipes                |
+| `GET`  | `/api/health`        | Returns `200` if the database responds, otherwise `503` |
+
+Example recipe (shortened):
+
+```json
+{
+  "id": 1,
+  "name": "Chicken Alfredo Pasta",
+  "ingredients": ["200g fettuccine pasta", "200g chicken breast"],
+  "instructions": ["Boil the pasta in salted water until al dente."]
+}
+```
+
+## Local development
+
+To run the services outside Compose, you need Python 3.12, Node.js 22.13 or newer, and Docker for MongoDB.
+
+```bash
+# 1. MongoDB, without authentication and reachable from this machine only
+docker run -d --name savorly-mongo -p 127.0.0.1:27017:27017 \
+  -v "$PWD/data:/seed:ro" mongo:9.0
+# wait a few seconds for it to start, then seed it
+docker exec savorly-mongo mongoimport --db recipe_db --collection recipes \
+  --file /seed/recipes.json --jsonArray
+
+# 2. Backend on :5000
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+MONGO_URI=mongodb://localhost:27017 python app.py
+
+# 3. Frontend on :5173 (second terminal, from the repository root)
+cd frontend
+npm ci
+npm run dev
+```
+
+The Vite dev server proxies `/api` to `localhost:5000`, matching the Nginx behavior.
 
 ## Project structure
 
 ```text
 .
-├── assets/
-│   └── architecture.png       # Architecture illustration
-├── backend/
-│   ├── app.py                 # Flask API
-│   ├── Dockerfile             # Backend image
-│   └── requirements.txt       # Python dependencies
+├── backend/              # Flask API and its Dockerfile
+├── frontend/             # React app, Nginx config and Dockerfile
 ├── data/
-│   ├── init-mongo.sh          # Imports initial recipe data
-│   └── recipes.json           # Recipe seed data
-├── frontend/
-│   ├── src/
-│   │   ├── app.jsx            # React application
-│   │   ├── main.jsx           # React entry point
-│   │   └── style.css          # Application styles
-│   ├── Dockerfile             # Multi-stage frontend image build
-│   ├── nginx.conf             # Nginx and API proxy configuration
-│   ├── package.json
-│   └── vite.config.js
+│   ├── recipes.json      # Seed data
+│   └── init-mongo.sh     # Imports the seed data on first run
+├── docs/                 # Diagram and screenshot
 ├── docker-compose.yaml
-└── .gitignore
+└── .env.example
 ```
 
-## Prerequisites
+## Troubleshooting
 
-- Docker Engine
-- Docker Compose v2 (`docker compose`)
+- **Changes to `recipes.json` don't appear.** Seeding only runs on an empty database. Run `docker compose down -v`, then `docker compose up -d`. This deletes existing data.
+- **Authentication fails after changing `.env`.** MongoDB creates the root user only on first initialization. Reset the volumes as above.
+- **Port 80 is already in use.** Change the frontend mapping to `"8080:80"` and open <http://localhost:8080>.
 
-## Configuration
+## Possible improvements
 
-Create a `.env` file in the project root, alongside `docker-compose.yaml`:
-
-```env
-MONGO_ROOT_USER=admin
-MONGO_ROOT_PASSWORD=replace_with_a_strong_password
-```
-
-Replace the example password with a strong, unique value. The root `.gitignore` excludes `.env`; never commit real credentials to the repository.
-
-Docker Compose uses these variables to initialize MongoDB and build the backend's `MONGO_URI` connection string. If the password contains characters reserved in a URI, URL-encode them before using the password in the connection string.
-
-## Run with Docker Compose
-
-Build the images and start the application from the project root:
-
-```bash
-docker compose up -d --build
-```
-
-Check the running services:
-
-```bash
-docker compose ps
-```
-
-Open the application:
-
-```text
-http://localhost/
-```
-
-For an EC2 deployment, use the instance's public IP address or public DNS name. Configure the EC2 security group to allow inbound TCP traffic on port `80`; restrict SSH access to trusted source IP addresses. HTTPS/TLS is not configured in this project.
-
-## API endpoints
-
-The browser sends API requests to Nginx. Nginx removes the `/api/` prefix before forwarding the request to Flask.
-
-| Public endpoint | Flask route | Method | Description |
-|---|---|---|---|
-| `/api/recipes` | `/recipes` | `GET` | Returns all recipes as JSON. |
-| `/api/health` | `/health` | `GET` | Checks connectivity to MongoDB. |
-
-The Flask routes are available to services on the Docker network; the backend is not published directly on the host.
-
-Test the endpoints from the Docker host:
-
-```bash
-curl http://localhost/api/recipes
-curl http://localhost/api/health
-```
-
-## Database initialization and persistence
-
-The MongoDB service mounts `data/recipes.json` and `data/init-mongo.sh` into the MongoDB initialization directory. When MongoDB initializes an empty data directory for the first time, the script imports the JSON array into the `recipe_db.recipes` collection using `mongoimport`.
-
-MongoDB data is stored in two named Docker volumes:
-
-| Volume | Container path |
-|---|---|
-| `data` | `/data/db` |
-| `config` | `/data/configdb` |
-
-Stopping or recreating containers does not normally remove these named volumes. The initialization script is not a recurring synchronization process: changing `data/recipes.json` after MongoDB has initialized does not automatically update the existing collection.
-
-To stop the application while preserving database data:
-
-```bash
-docker compose down
-```
-
-> [!WARNING]
-> The following command removes the Compose volumes, including the persisted MongoDB data and configuration:
->
-> ```bash
-> docker compose down -v
-> ```
-
-## Useful commands
-
-```bash
-# Build and start all services
-docker compose up -d --build
-
-# Show service status
-docker compose ps
-
-# Follow logs for all services
-docker compose logs -f
-
-# Follow logs for an individual service
-docker compose logs -f frontend
-docker compose logs -f backend
-docker compose logs -f database
-
-# Restart services
-docker compose restart
-
-# Stop containers and remove project networks (keeps named volumes)
-docker compose down
-
-# Rebuild and recreate only the frontend
-docker compose up -d --build frontend
-```
+- Run the application containers as non-root users.
+- Give the API its own least-privilege database user instead of root.
+- Pin base image and Python dependency versions.
+- Add a frontend healthcheck.
+- Add CI to lint, build and scan the images.
+- Add automated tests for the API.
