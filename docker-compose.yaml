@@ -1,0 +1,66 @@
+services:
+  savorly_database:
+    image: savorly-db:local
+    build: ./data
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?Set MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD}
+      MONGO_API_PASSWORD: ${MONGO_API_PASSWORD:?Set MONGO_API_PASSWORD}
+    volumes:
+      - data:/data/db
+      - config:/data/configdb
+    healthcheck:
+      test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend_database
+    restart: unless-stopped
+
+  savorly_backend:
+    image: backend:local
+    build: ./savorly_backend
+    environment:
+      MONGO_API_PASSWORD: ${MONGO_API_PASSWORD:?Set MONGO_API_PASSWORD}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=2)"
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - backend_database
+      - frontend_backend
+    depends_on:
+      savorly_database:
+        condition: service_healthy
+    restart: unless-stopped
+
+  savorly_frontend:
+    image: frontend:local
+    build: ./savorly_frontend
+    networks:
+      - frontend_backend
+    ports:
+      - "${SAVORLY_PORT:-80}:8080"
+    depends_on:
+      savorly_backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  data:
+  config:
+
+networks:
+  frontend_backend:
+    driver: bridge
+
+  backend_database:
+    driver: bridge
+    internal: true
